@@ -355,10 +355,19 @@ async function loadData(){
   };
   const [t, rk, lk] = await Promise.all([get("tiers.json"), get("ranks.json"), get("locked.json")]);
   TIER_ARR = t; RANK_ARR = rk; LOCKED_SET = new Set(lk);
-  // 属性表按需加载（体积 1.6MB/个，gzip 后更小）
-  const need = ["bakc","mayc"];
-  const objs = await Promise.all(need.map(k=>get(k+".json").catch(()=>null)));
-  need.forEach((k,i)=>{ TRAITS[k] = objs[i]; });
+  // 属性表（1.6MB/个）后台异步加载，不阻塞首屏
+  loadTraits("bakc");
+}
+
+/* 属性表懒加载：点开弹层前尽量就绪 */
+const _traitLoading = {};
+function loadTraits(key){
+  if(TRAITS[key] || _traitLoading[key]) return _traitLoading[key] || Promise.resolve(null);
+  _traitLoading[key] = fetch(CFG.dataBase + key + ".json", {cache:"force-cache"})
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { TRAITS[key] = j; return j; })
+    .catch(()=>null);
+  return _traitLoading[key];
 }
 
 function tierOf(id){
@@ -523,8 +532,19 @@ function updateStats(){
 
 /* ---------- modal ---------- */
 let curId = null;
+function fillAttrs(id){
+  const tier = tierOf(id) || 4;
+  const rows = [["档位", TIERS[tier].name], ["猿排名", rankOf(id) ? "#" + rankOf(id) : "—"]]
+    .concat(attrsOf(id, formTraitsKey()));
+  const el = document.getElementById("modalAttrs");
+  el.innerHTML = rows.length
+    ? rows.map(([k,v])=>`<div class="attr"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")
+    : `<div class="attr"><div class="k">属性</div><div class="v">加载中…</div></div>`;
+}
 function openModal(id){
   curId = id;
+  loadTraits(formTraitsKey()).then(()=>{ if(curId === id) fillAttrs(id); });
+
   const tier = tierOf(id) || 4;
   const locked = isLocked(id);
   const owner = ownerOf(id);
@@ -539,10 +559,7 @@ function openModal(id){
   document.getElementById("modalTitle").textContent = (isMutant ? "Joule Mutant #" : "Joule Dog #") + id;
   document.getElementById("modalSub").textContent = locked ? "LOCKED · 猿未铸造" : (owner ? "已铸造" : "可铸造");
   document.getElementById("modalPrice").innerHTML = `<span style="color:${TIERS[tier].color}">${TIERS[tier].price}</span> <small>WJ</small>`;
-  const rows = [["档位", TIERS[tier].name], ["猿排名", rankOf(id) ? "#" + rankOf(id) : "—"]]
-    .concat(attrsOf(id, formTraitsKey()));
-  document.getElementById("modalAttrs").innerHTML = rows
-    .map(([k,v])=>`<div class="attr"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  fillAttrs(id);
 
   const btn = document.getElementById("modalMint");
   const note = document.getElementById("modalNote");
