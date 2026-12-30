@@ -318,7 +318,9 @@ const CFG = {
   // 以太坊图片源（jsDelivr 转 raw GitHub，CORS 开，可缓存 7 天）
   imgDog: "https://cdn.jsdelivr.net/gh/LouLanFisherman/bakc-dogs@main/jpg/",
   imgMutant: "https://cdn.jsdelivr.net/gh/LouLanFisherman/mayc-mutants@main/jpg/",
-  dataBase: "./data/"
+  dataBase: "./data/",
+  // 属性表 1.6MB/个，走 jsDelivr（比 GitHub Pages 直连快、可缓存）
+  traitsBase: "https://cdn.jsdelivr.net/gh/LouLanFisherman/joule-dog-demo@main/data/"
 };
 
 const DEMO = !CFG.dogAddress;
@@ -363,7 +365,7 @@ async function loadData(){
 const _traitLoading = {};
 function loadTraits(key){
   if(TRAITS[key] || _traitLoading[key]) return _traitLoading[key] || Promise.resolve(null);
-  _traitLoading[key] = fetch(CFG.dataBase + key + ".json", {cache:"force-cache"})
+  _traitLoading[key] = fetch(CFG.traitsBase + key + ".json", {cache:"force-cache"})
     .then(r => r.ok ? r.json() : null)
     .then(j => { TRAITS[key] = j; return j; })
     .catch(()=>null);
