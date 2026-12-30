@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JouleDog · 焦耳链宠物狗铸造</title>
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#111; --line:#232323; --txt:#f5f5f5; --dim:#8b8b8b;
+    --t1:#b98cff; --t2:#4da3ff; --t3:#3ddc97; --t4:#8d8d8d; --accent:#f5ff4a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  header{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:28px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.18em;font-size:15px}
+  .brand svg{width:26px;height:26px}
+  .nav .links{display:flex;gap:24px;font-size:13px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .nav .links a:hover{color:var(--txt)}
+  .nav .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:#151515;color:var(--txt);padding:11px 20px;border-radius:999px;
+    font-size:13px;letter-spacing:.1em;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#3a3a3a;background:#1c1c1c}
+  .btn.primary{background:var(--txt);color:#000;border-color:var(--txt)}
+  .btn.primary:hover{background:#ddd}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .wallet{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 10px #3ddc97}
+  .dot.off{background:#555;box-shadow:none}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;padding:70px 0 56px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+  h1{font-size:clamp(46px,7.4vw,96px);line-height:.92;margin:18px 0 0;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin:24px 0 0;max-width:44ch;color:#bdbdbd;font-size:16px;line-height:1.75}
+  .hero-cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+  .stats{display:flex;gap:0;margin-top:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat{flex:1;padding:18px 0;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat .n{font-family:var(--mono);font-size:24px;font-weight:700}
+  .stat .l{font-size:11px;color:var(--dim);letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
+
+  /* hero art */
+  .art{position:relative;height:420px;overflow:hidden}
+  .gcard{position:absolute;width:196px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141414;
+    box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .gcard svg{width:100%;height:auto}
+  .gcard .cap{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:11px;color:#bbb}
+  .c1{left:0;top:36px;transform:rotate(-7deg);z-index:3}
+  .c2{left:130px;top:0;transform:rotate(4deg);z-index:4}
+  .c3{left:262px;top:74px;transform:rotate(11deg);z-index:2;opacity:.92}
+
+  /* ---------- section ---------- */
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+  .sec-head h2{font-size:clamp(26px,3vw,40px);margin:0;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+  .sec-head p{margin:8px 0 0;color:var(--dim);font-size:14px;max-width:62ch;line-height:1.7}
+
+  /* tiers */
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tier{border:1px solid var(--line);border-radius:14px;padding:20px;background:#0f0f0f}
+  .tier .tdot{width:9px;height:9px;border-radius:50%;margin-bottom:14px}
+  .tier h3{margin:0;font-size:15px;letter-spacing:.06em}
+  .tier .p{font-family:var(--mono);font-size:26px;font-weight:700;margin-top:10px}
+  .tier .q{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
+
+  /* toolbar */
+  .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#111;color:#b9b9b9;padding:9px 15px;border-radius:999px;font-size:12px;
+    letter-spacing:.08em;cursor:pointer;white-space:nowrap}
+  .chip:hover{border-color:#3a3a3a;color:#fff}
+  .chip.on{background:var(--txt);color:#000;border-color:var(--txt);font-weight:700}
+  .search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;background:#111}
+  .search input{background:none;border:0;outline:0;color:#fff;width:150px;font-family:var(--mono);font-size:13px}
+  .search input::placeholder{color:#666}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+  .cell{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101010;cursor:pointer;
+    transition:transform .15s, border-color .15s}
+  .cell:hover{transform:translateY(-3px);border-color:#444}
+  .cell svg{width:100%;height:auto}
+  .cell .meta{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
+    font-family:var(--mono);font-size:11px;color:#9a9a9a;border-top:1px solid var(--line)}
+  .cell.locked{opacity:.42;filter:grayscale(1);cursor:not-allowed}
+  .cell.locked::after{content:"LOCKED";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#fff;background:rgba(0,0,0,.7);
+    padding:6px 8px;border-radius:6px}
+  .cell.mine{border-color:#3ddc97;box-shadow:0 0 0 1px rgba(61,220,151,.35) inset}
+  .badge{font-size:9px;padding:2px 6px;border-radius:4px;color:#000;font-weight:700;letter-spacing:.04em}
+  .b1{background:var(--t1)} .b2{background:var(--t2)} .b3{background:var(--t3)} .b4{background:var(--t4)}
+  .empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--dim);font-family:var(--mono);font-size:13px}
+
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+  .mask.on{display:flex}
+  .modal{width:min(900px,100%);max-height:92vh;overflow:auto;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:18px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .modal .imgwrap{background:#161616;display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal .imgwrap svg{width:100%;max-width:360px;border-radius:12px}
+  .modal .info{padding:26px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+  .modal .topt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .modal h3{margin:0;font-size:24px;font-weight:900;letter-spacing:.02em}
+  .modal .sub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px;letter-spacing:.12em}
+  .price{font-family:var(--mono);font-size:34px;font-weight:700;margin:18px 0 2px}
+  .price small{font-size:14px;color:var(--dim);font-weight:400}
+  .attrs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
+  .attr{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#131313}
+  .attr .k{font-size:9px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+  .attr .v{font-size:13px;margin-top:4px;font-weight:600}
+  .modal .note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:auto}
+  .modal .actions{display:flex;gap:10px;margin:16px 0}
+  .modal .actions .btn{flex:1;text-align:center;padding:14px 20px;font-size:14px}
+  .close{background:none;border:0;color:#888;font-size:22px;cursor:pointer;line-height:1}
+  .close:hover{color:#fff}
+
+  /* mechanism blocks */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{border:1px solid var(--line);border-radius:14px;padding:24px;background:#0f0f0f}
+  .step .no{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.2em}
+  .step h4{margin:12px 0 8px;font-size:17px}
+  .step p{margin:0;color:#a9a9a9;font-size:14px;line-height:1.8}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:#666;font-size:12px;font-family:var(--mono)}
+  .frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .demo-tag{font-family:var(--mono);font-size:11px;color:#f5ff4a;border:1px solid #3a3a12;background:#1b1b0f;
+    padding:6px 12px;border-radius:999px;letter-spacing:.1em}
+
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;padding:40px 0}
+    .art{height:330px;transform:scale(.62);transform-origin:left top;overflow:hidden}
+    .tiers{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr}
+    .modal{grid-template-columns:1fr}
+    .modal .info{border-left:0;border-top:1px solid var(--line)}
+    .nav .links{display:none}
+    .search{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#f5ff4a"/>
+        <path d="M14 20c0-4 3-7 6-7s4 3 4 3 1-3 4-3 6 3 6 7c0 6-5 12-10 12S14 26 14 20Z" fill="#0a0a0a"/>
+        <circle cx="19" cy="21" r="1.7" fill="#f5ff4a"/><circle cx="29" cy="21" r="1.7" fill="#f5ff4a"/>
+      </svg>
+      JDOG
+    </div>
+    <nav class="links">
+      <a href="#mint">Mint</a>
+      <a href="#tiers">Tiers</a>
+      <a href="#how">Mechanism</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="wallet"><span class="dot off" id="wdot"></span><span id="wlabel">未连接</span></div>
+    <button class="btn primary" id="connectBtn">连接钱包</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- hero -->
+  <div class="hero">
+    <div>
+      <div class="kicker">Jouleverse · BoredApe Derivation #2</div>
+      <h1>Every Ape<br/>Gets a <em>Dog</em>.</h1>
+      <p class="lede">一万只宠物狗，与无聊猿同号。自己挑编号，按那只猿的稀缺度定价——越稀有越贵。铸造即上链，编号先到先得，656 个未铸造猿的编号暂锁。</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="heroMint">开始铸造 →</button>
+        <button class="btn" id="heroMe">查我的猿</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="sMinted">—</div><div class="l">已铸造 Dogs</div></div>
+        <div class="stat"><div class="n">10,000</div><div class="l">总量</div></div>
+        <div class="stat"><div class="n">656</div><div class="l">锁定编号</div></div>
+        <div class="stat"><div class="n" id="sMine">0</div><div class="l">我的 Dogs</div></div>
+      </div>
+    </div>
+    <div class="art" id="art"></div>
+  </div>
+
+  <!-- tiers -->
+  <section id="tiers">
+    <div class="sec-head">
+      <div>
+        <h2>四档定价</h2>
+        <p>档位按该编号对应无聊猿的稀缺排名切分（5 : 15 : 30 : 50）。同号配对，越稀有的猿，它的狗越贵。</p>
+      </div>
+      <div class="demo-tag" id="modeTag">演示数据</div>
+    </div>
+    <div class="tiers" id="tierCards"></div>
+  </section>
+
+  <!-- mint -->
+  <section id="mint">
+    <div class="sec-head">
+      <div>
+        <h2>挑一只狗</h2>
+        <p>点开任意卡片查看属性与价格。已铸造的会显示持有者，锁定的编号（猿还没铸）不可选。</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="filters" id="filters">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="t1">传说 100</button>
+        <button class="chip" data-f="t2">史诗 50</button>
+        <button class="chip" data-f="t3">稀有 25</button>
+        <button class="chip" data-f="t4">普通 10</button>
+        <button class="chip" data-f="mine">我的</button>
+      </div>
+      <label class="search">
+        <span style="color:#666;font-family:var(--mono);font-size:12px">#</span>
+        <input id="searchInput" placeholder="输入编号 0–9999" inputmode="numeric" />
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div style="display:flex;justify-content:center;margin-top:34px">
+      <button class="btn" id="loadMore">加载更多</button>
+    </div>
+  </section>
+
+  <!-- how -->
+  <section id="how">
+    <div class="sec-head">
+      <div>
+        <h2>怎么玩</h2>
+        <p>宠物狗是无聊猿的第二期：先铸狗，再把猿和狗合成生化猿；生化猿可随时拆回原来的猿和狗。</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="no">01</div><h4>选号铸造</h4>
+        <p>1 万个编号自由选，不设优先期，先到先得。价格按那只猿的档位：10 / 25 / 50 / 100 WJ。</p></div>
+      <div class="step"><div class="no">02</div><h4>合体生化猿</h4>
+        <p>猿和狗都在自己名下时，付 50 WJ 即可合体。猿与狗转入合约托管（不烧），铸出同号的生化猿。</p></div>
+      <div class="step"><div class="no">03</div><h4>随时恢复</h4>
+        <p>持有生化猿的人可免费拆开：烧掉生化猿，原猿与原狗退回。生化猿可转让，凭证就是那只生化猿。</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div>JOULE DOG · 焦耳链无聊猿衍生项目 · 合约与名单公开可复算</div>
+    <div id="chainInfo">chainId —</div>
+  </div>
+</footer>
+
+<!-- modal -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="imgwrap" id="modalArt"></div>
+    <div class="info">
+      <div class="topt">
+        <div>
+          <h3 id="modalTitle">Joule Dog #0</h3>
+          <div class="sub" id="modalSub">—</div>
+        </div>
+        <button class="close" id="modalClose">×</button>
+      </div>
+      <div class="price" id="modalPrice">—</div>
+      <div class="attrs" id="modalAttrs"></div>
+      <div class="actions">
+        <button class="btn primary" id="modalMint">铸造这一只</button>
+      </div>
+      <div class="note" id="modalNote"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/ethers.umd.min.js"></script>
+<script>
+/* ============================================================
+   配置区 —— 上线前改这里
+   ============================================================ */
+const CFG = {
+  chainId: 3666,
+  chainName: "Jouleverse",
+  rpc: "https://rpc.jnsdao.com:8503",
+  symbol: "J",
+  apeAddress: "0x6753a24b107Bc92af00a1F9995A6A6fbA6b12B73",
+  wjAddress: "0x7fba9BB966189Db8C4fE33B7bf67Bfa24203c6AD",
+  dogAddress: "",           // TODO: 部署宠物狗合约后填这里
+  tiersRoot: "",            // TODO: 四档名单 Merkle root（公示后填）
+  explorer: "https://jscan.jnsdao.com/#/",
+  explorer: "",
+  maxSupply: 10000,
+  lockedCount: 656
+};
+
+/* ============================================================
+   演示数据层：链上接上后替换成合约调用
+   ============================================================ */
+const DEMO = !CFG.dogAddress;
+
+// 合约 ABI（与 宠物狗合约.sol 对应，上线前用 build_dog.js 产物核对）
+const DOG_ABI = [
+  "function mint(uint256 tokenId) returns (uint256)",
+  "function priceOf(uint256 tokenId) view returns (uint256)",
+  "function tier(uint256 tokenId) view returns (uint8)",
+  "function canMint(uint256 tokenId) view returns (bool,string)",
+  "function ownerOf(uint256 tokenId) view returns (address)",
+  "function balanceOf(address) view returns (uint256)",
+  "function totalSupply() view returns (uint256)",
+  "function mintOpen() view returns (bool)"
+];
+const WJ_ABI = [
+  "function allowance(address,address) view returns (uint256)",
+  "function approve(address,uint256) returns (bool)",
+  "function balanceOf(address) view returns (uint256)"
+];
+
+function hashOf(id, salt=7){
+  let x = (id*2654435761 + salt*1013904223) >>> 0;
+  x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0;
+  x ^= x >>> 13; x = Math.imul(x, 3266489917) >>> 0;
+  x ^= x >>> 16;
+  return x >>> 0;
+}
+// 演示用：用哈希伪造"排名"，只是为了出效果，不代表真实稀缺排名
+function demoTier(id){
+  const r = hashOf(id, 3) % 100;
+  if (r < 5) return 1;
+  if (r < 20) return 2;
+  if (r < 50) return 3;
+  return 4;
+}
+// 演示用：656 个"未铸造猿"编号
+function demoLocked(id){
+  return hashOf(id, 11) % 10000 < 656;
+}
+const demoMinted = new Map();      // id -> owner
+const myDogs = new Set();
+
+/* ============================================================
+   美术：链上只有属性，图由这里按属性拼 SVG（同一套逻辑可搬进渲染服务）
+   风格：手绘插画取向 —— 圆润大头、垂耳、项圈铭牌、厚线稿、暗底聚光
+   ============================================================ */
+const BG   = ["#1d1d1d","#26264a","#4a1f1f","#1f3d2f","#3d3220","#2f2450","#1c3540","#3a1f33"];
+const BG_NAME = ["墨黑","夜幕蓝","暗砖红","松绿","暗琥珀","紫夜","深海青","梅子紫"];
+const FUR  = ["#d8a05c","#c98a4b","#8d6a4a","#e8c9a0","#6b4f3a","#efe6d5","#a8865f","#4a3a2c"];
+const FUR_NAME = ["金毛","焦糖","可可","奶油","栗棕","雪白","亚麻","深棕"];
+const MZB  = ["#f6e7d2","#e9d3b8","#fff7ea"];
+const HATS = ["none","crown","cap","beanie","halo","prophat","bandana","tinycrown"];
+const EYES = ["dot","wide","happy","shades","laser","sleepy","monocle","heart"];
+const MOUTHS = ["smile","tongue","grin","fangs","o","smirk","chomp"];
+const COLLARS = ["#f5ff4a","#ff4a8d","#4ad8ff","#8dff4a","#ff8d4a","#b98cff"];
+const GEAR = ["none","bone","medal","bowtie","chain","earring","ball"];
+const TRAIT_NAMES = {
+  none:"无",crown:"皇冠",cap:"棒球帽",beanie:"毛线帽",halo:"光环",prophat:"礼帽",bandana:"头巾",tinycrown:"小皇冠",
+  dot:"圆眼",wide:"瞪眼",happy:"笑眼",shades:"墨镜",laser:"激光眼",sleepy:"困眼",monocle:"单片镜",heart:"星星眼",
+  smile:"微笑",tongue:"吐舌",grin:"露齿",fangs:"獠牙",o:"惊讶",smirk:"坏笑",chomp:"啃骨头",
+  bone:"骨头",medal:"奖牌",bowtie:"领结",chain:"项链",earring:"耳环",ball:"球"
+};
+
+function traitsOf(id){
+  const h1 = hashOf(id,21) >>> 0, h2 = hashOf(id,37) >>> 0;
+  const bi = h1 % BG.length, fi = (h1>>>4) % FUR.length;
+  return {
+    bg: BG[bi], bgName: BG_NAME[bi],
+    fur: FUR[fi], furName: FUR_NAME[fi],
+    muzzle: MZB[(h1>>>8) % MZB.length],
+    hat: HATS[(h1>>>12) % HATS.length],
+    eyes: EYES[(h1>>>16) % EYES.length],
+    mouth: MOUTHS[(h1>>>22) % MOUTHS.length],
+    collar: COLLARS[(h2>>>4) % COLLARS.length],
+    gear: GEAR[(h2>>>9) % GEAR.length],
+    floppy: ((h2>>>13) % 3) !== 0,
+    fluff: ((h2>>>17) % 2) === 0,
+    rank: hashOf(id,3) % 10000
+  };
+}
+
+function dogSVG(id, size=400){
+  const t = traitsOf(id);
+  const dark = shade(t.fur,-22), deep = shade(t.fur,-46), lite = shade(t.fur,22);
+  const line = "#221a12";
+  const S = `stroke="${line}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+  const S4 = `stroke="${line}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"`;
+  const eyes = eyeSVG(t.eyes, t.fluff);
+  const mouth = mouthSVG(t.mouth, t.muzzle);
+  const hat = hatSVG(t.hat, t.fur);
+  const gear = gearSVG(t.gear, t.collar);
+  const tuft = t.fluff ? `<path d="M178 62c-8-16 4-28 16-24 4-14 22-16 26-2 10-8 22 0 18 14 10 4 12 16 6 24Z" fill="${lite}" ${S4}/>` : "";
+  const ears = t.floppy ? `
+      <path d="M120 92c-36 2-60 46-56 96 4 34 26 46 44 32 16-12 16-38 10-64-4-22 0-48 2-64Z" fill="${dark}" ${S}/>
+      <path d="M280 92c36 2 60 46 56 96-4 34-26 46-44 32-16-12-16-38-10-64 4-22 0-48-2-64Z" fill="${dark}" ${S}/>`
+    : `
+      <path d="M128 96 96 16c-6-14 8-22 20-12l54 60Z" fill="${dark}" ${S}/>
+      <path d="M272 96 304 16c6-14-8-22-20-12l-54 60Z" fill="${dark}" ${S}/>
+      <path d="M120 84 104 30l34 40Z" fill="${shade(dark,-24)}"/>
+      <path d="M280 84 296 30l-34 40Z" fill="${shade(dark,-24)}"/>`;
+  const seed = (id % 89) + 7;
+  return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+    <defs>
+      <radialGradient id="vg${id}" cx="50%" cy="46%" r="72%">
+        <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000" stop-opacity=".28"/>
+      </radialGradient>
+      <filter id="gr${id}" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="${seed}" result="n"/>
+        <feColorMatrix in="n" type="saturate" values="0"/>
+      </filter>
+      <filter id="wb${id}" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="${seed}" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <rect width="400" height="400" fill="${t.bg}"/>
+    <rect width="400" height="400" filter="url(#gr${id})" opacity=".13" style="mix-blend-mode:overlay"/>
+    <rect width="400" height="400" fill="url(#vg${id})"/>
+
+    <g filter="url(#wb${id})">
+      <ellipse cx="200" cy="386" rx="132" ry="16" fill="#000" opacity=".35"/>
+
+      <!-- 尾巴（身后翘起） -->
+      <path d="M266 300c30-14 44-40 38-66-5-20-26-26-34-10-8 16 6 30 4 46-4 14-14 24-26 30Z" fill="${dark}" ${S}/>
+
+      <!-- 后腿 -->
+      <path d="M120 306c0-16 12-28 28-28s28 12 28 28v56c0 16-12 28-28 28s-28-12-28-28Z" fill="${shade(t.fur,-14)}" ${S}/>
+      <path d="M224 306c0-16 12-28 28-28s28 12 28 28v56c0 16-12 28-28 28s-28-12-28-28Z" fill="${shade(t.fur,-14)}" ${S}/>
+
+      <!-- 躯干（横桶身） -->
+      <path d="M110 262c0-46 38-74 90-74s90 28 90 74c0 40-6 74-24 90-16 14-42 22-66 22s-50-8-66-22c-18-16-24-50-24-90Z" fill="${t.fur}" ${S}/>
+      <!-- 胸毛 -->
+      <path d="M170 258c0-16 14-28 30-28s30 12 30 28c0 34-6 60-16 74-6 8-22 8-28 0-10-14-16-40-16-74Z" fill="${t.muzzle}" ${S4}/>
+      <!-- 前腿 -->
+      <path d="M144 300c0-12 10-22 22-22s22 10 22 22v56c0 14-10 24-22 24s-22-10-22-24Z" fill="${t.fur}" ${S}/>
+      <path d="M212 300c0-12 10-22 22-22s22 10 22 22v56c0 14-10 24-22 24s-22-10-22-24Z" fill="${t.fur}" ${S}/>
+      <!-- 脚掌 -->
+      <path d="M150 380q16 12 32 0M218 380q16 12 32 0" stroke="${line}" stroke-width="4" fill="none" opacity=".6"/>
+      <path d="M126 378q12 10 22 0M234 378q12 10 22 0" stroke="${line}" stroke-width="4" fill="none" opacity=".45"/>
+
+      <!-- 项圈 -->
+      <path d="M118 226c26 26 54 38 82 38s56-12 82-38l10 22c-28 30-58 44-92 44s-64-14-92-44Z" fill="${t.collar}" ${S}/>
+
+      <!-- 耳朵 -->
+      ${ears}
+      <!-- 头 -->
+      <path d="M112 148c0-58 40-94 88-94s88 36 88 94c0 58-38 98-88 98s-88-40-88-98Z" fill="${t.fur}" ${S}/>
+      ${tuft}
+      <!-- 眉斑 -->
+      <ellipse cx="160" cy="116" rx="15" ry="10" transform="rotate(-12 160 116)" fill="${lite}" opacity=".95"/>
+      <ellipse cx="240" cy="116" rx="15" ry="10" transform="rotate(12 240 116)" fill="${lite}" opacity=".95"/>
+      <!-- 口鼻 -->
+      <ellipse cx="200" cy="188" rx="64" ry="46" fill="${t.muzzle}" ${S4}/>
+      <path d="M200 174v14" stroke="${line}" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M181 184c0-9 9-13 16-8 3 2 3 7 0 10l-9 10c-3 3-7 1-7-4Z" fill="${line}"/>
+      <path d="M219 184c0-9-9-13-16-8-3 2-3 7 0 10l9 10c3 3 7 1 7-4Z" fill="${line}"/>
+      <g transform="translate(0,10)">${mouth}</g>
+      <!-- 腮红 -->
+      <ellipse cx="140" cy="182" rx="16" ry="10" fill="${t.collar}" opacity=".15"/>
+      <ellipse cx="260" cy="182" rx="16" ry="10" fill="${t.collar}" opacity=".15"/>
+      ${eyes}
+      ${hat}
+      ${gear}
+    </g>
+  </svg>`;
+}
+
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)+amt, g=((n>>8)&255)+amt, b=(n&255)+amt;
+  r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b));
+  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+
+/* ---------- 五官 ---------- */
+function eyeSVG(kind, fluff){
+  const L=170,R=230,Y=138;
+  switch(kind){
+    case "dot": return `<ellipse cx="${L}" cy="${Y}" rx="13" ry="15" fill="#1a1410"/>
+      <ellipse cx="${R}" cy="${Y}" rx="13" ry="15" fill="#1a1410"/>
+      <circle cx="${L-4}" cy="${Y-6}" r="4.5" fill="#fff"/><circle cx="${R-4}" cy="${Y-6}" r="4.5" fill="#fff"/>
+      <circle cx="${L+5}" cy="${Y+6}" r="2.2" fill="#fff" opacity=".7"/><circle cx="${R+5}" cy="${Y+6}" r="2.2" fill="#fff" opacity=".7"/>`;
+    case "wide": return `<circle cx="${L}" cy="${Y}" r="18" fill="#fff"/><circle cx="${R}" cy="${Y}" r="18" fill="#fff"/>
+      <circle cx="${L}" cy="${Y+1}" r="8.5" fill="#1a1410"/><circle cx="${R}" cy="${Y+1}" r="8.5" fill="#1a1410"/>
+      <path d="M${L-11} ${Y-4}c4-8 18-8 22 0M${R-11} ${Y-4}c4-8 18-8 22 0" stroke="#1a1410" stroke-width="4" fill="none"/>`;
+    case "happy": return `<path d="M${L-14} ${Y+4}c5-13 23-13 28 0" stroke="#1a1410" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M${R-14} ${Y+4}c5-13 23-13 28 0" stroke="#1a1410" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    case "shades": return `<rect x="140" y="130" width="56" height="32" rx="10" fill="#0e0e0e"/>
+      <rect x="204" y="130" width="56" height="32" rx="10" fill="#0e0e0e"/>
+      <rect x="192" y="140" width="16" height="7" fill="#0e0e0e"/>
+      <path d="M148 140h16l4 8h-20ZM212 140h16l4 8h-20Z" fill="#3e3e3e" opacity=".75"/>`;
+    case "laser": return `<circle cx="${L}" cy="${Y}" r="13" fill="#ff3030"/><circle cx="${R}" cy="${Y}" r="13" fill="#ff3030"/>
+      <circle cx="${L}" cy="${Y}" r="6" fill="#fff0d0"/><circle cx="${R}" cy="${Y}" r="6" fill="#fff0d0"/>
+      <path d="M${L} ${Y} 40 74M${R} ${Y} 360 74" stroke="#ff3030" stroke-width="4" opacity=".45"/>`;
+    case "sleepy": return `<path d="M${L-15} ${Y}h30M${R-15} ${Y}h30" stroke="#1a1410" stroke-width="7" stroke-linecap="round"/>`;
+    case "monocle": return `<circle cx="${L}" cy="${Y}" r="11" fill="#1a1410"/><circle cx="${R}" cy="${Y}" r="12" fill="#1a1410"/>
+      <circle cx="${R}" cy="${Y}" r="24" fill="none" stroke="#e8c76a" stroke-width="5"/>
+      <path d="M${R+21} ${Y+20}q14 24 6 52" stroke="#e8c76a" stroke-width="4" fill="none"/>`;
+    case "heart": return `<path d="M${L} ${Y+10}c-15-13-22-23-15-32 6-7 15-5 15 4 0-9 9-11 15-4 7 9 0 19-15 32ZM${R} ${Y+10}c-15-13-22-23-15-32 6-7 15-5 15 4 0-9 9-11 15-4 7 9 0 19-15 32Z" fill="#ffd23f" stroke="#a87b00" stroke-width="2"/>`;
+  }
+  return "";
+}
+
+function mouthSVG(kind, mz){
+  switch(kind){
+    case "smile": return `<path d="M174 212c10 16 46 16 56 0" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    case "tongue": return `<path d="M176 212c12 14 42 14 52 0" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M196 222h16c5 2 7 7 6 12-2 9-7 14-14 14s-12-5-14-14c-1-5 1-10 6-12Z" fill="#ff6b8a"/>
+      <path d="M204 224v16" stroke="#d9436a" stroke-width="2.5"/>`;
+    case "grin": return `<path d="M168 208c16 22 48 22 64 0Z" fill="#fff8ec" stroke="#1a1410" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M201 212v18M186 213l3 12M216 213l-3 12" stroke="#1a1410" stroke-width="2" opacity=".5"/>`;
+    case "fangs": return `<path d="M172 206c14 18 42 18 56 0" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M180 210l5 20 7-17ZM213 212l7 18 6-16Z" fill="#fff"/>`;
+    case "o": return `<ellipse cx="200" cy="222" rx="14" ry="18" fill="#2a1a1a"/>`;
+    case "smirk": return `<path d="M174 212c12 16 32 16 50-4" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    case "chomp": return `<path d="M170 206c14 22 48 22 62 0Z" fill="#2a1a1a" stroke="#1a1410" stroke-width="5"/>
+      <rect x="176" y="210" width="48" height="7" rx="3" fill="#fff8ec"/>`;
+  }
+  return "";
+}
+
+function hatSVG(kind, fur){
+  switch(kind){
+    case "crown": return `<path d="M136 96l18-44 24 30 22-46 22 46 24-30 18 44Z" fill="#f0c419" stroke="#a88400" stroke-width="4"/>
+      <rect x="136" y="92" width="128" height="18" rx="4" fill="#ffd94a" stroke="#a88400" stroke-width="4"/>
+      <circle cx="200" cy="62" r="7" fill="#ff5a5a"/><circle cx="154" cy="86" r="5" fill="#6ee7ff"/><circle cx="246" cy="86" r="5" fill="#6ee7ff"/>`;
+    case "tinycrown": return `<path d="M178 96l6-26 12 14 4-22 4 22 12-14 6 26Z" fill="#f0c419" stroke="#a88400" stroke-width="3"/>`;
+    case "cap": return `<path d="M118 96c0-44 36-70 82-70s82 26 82 70Z" fill="#e33b3b"/>
+      <path d="M110 96h84c16 0 28 10 28 16h-98c-10 0-14-6-14-16Z" fill="#b62c2c"/>
+      <circle cx="200" cy="40" r="7" fill="#fff"/>
+      <path d="M160 82c18-12 60-12 78 0" stroke="#b62c2c" stroke-width="6" fill="none"/>`;
+    case "beanie": return `<path d="M122 96c0-40 34-68 78-68s78 28 78 68Z" fill="#4a7bd0"/>
+      <rect x="116" y="88" width="168" height="24" rx="12" fill="#3a63ab"/>
+      <circle cx="200" cy="34" r="11" fill="#e8e8e8"/>
+      <path d="M134 100v16M162 100v18M200 100v18M238 100v18M266 100v16" stroke="#3a63ab" stroke-width="4"/>`;
+    case "halo": return `<ellipse cx="200" cy="46" rx="62" ry="18" fill="none" stroke="#ffe98a" stroke-width="10"/>
+      <ellipse cx="200" cy="46" rx="62" ry="18" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+    case "prophat": return `<rect x="150" y="14" width="104" height="48" rx="4" fill="#2b2b2b"/>
+      <rect x="122" y="60" width="164" height="14" rx="7" fill="#1b1b1b"/>
+      <rect x="150" y="54" width="104" height="12" fill="#e33b3b"/>`;
+    case "bandana": return `<path d="M116 94c44-24 128-24 172 0l-8 22c-44-18-112-18-156 0Z" fill="#e0662a"/>
+      <path d="M148 110l-6 50 26-22Z" fill="#c2521d"/>`;
+  }
+  return "";
+}
+
+function gearSVG(kind, collar){
+  switch(kind){
+    case "earring": return `<circle cx="116" cy="196" r="9" fill="none" stroke="#f0c419" stroke-width="5"/>`;
+    case "bone": return `<g transform="rotate(-14 200 322)">
+        <rect x="168" y="312" width="64" height="17" rx="8" fill="#f7f0e0" stroke="#c9b38a" stroke-width="3"/>
+        <circle cx="168" cy="314" r="11" fill="#f7f0e0" stroke="#c9b38a" stroke-width="3"/>
+        <circle cx="168" cy="328" r="11" fill="#f7f0e0" stroke="#c9b38a" stroke-width="3"/>
+        <circle cx="232" cy="314" r="11" fill="#f7f0e0" stroke="#c9b38a" stroke-width="3"/>
+        <circle cx="232" cy="328" r="11" fill="#f7f0e0" stroke="#c9b38a" stroke-width="3"/></g>`;
+    case "ball": return `<circle cx="200" cy="336" r="24" fill="#ff6b8a" stroke="#b03a55" stroke-width="4"/>
+      <path d="M178 330c14 8 30 8 44 0M178 342c14 8 30 8 44 0" stroke="#fff" stroke-width="3" fill="none"/>`;
+    case "chain": return `<path d="M176 300q24 26 48 0" stroke="#e8c76a" stroke-width="7" fill="none" stroke-dasharray="3 8" stroke-linecap="round"/>`;
+    case "bowtie": return `<path d="M168 286l32 16-32 16ZM232 286l-32 16 32 16Z" fill="#1c1c1c"/>
+      <circle cx="200" cy="302" r="9" fill="#c22"/>`;
+    case "medal": return `<circle cx="200" cy="322" r="18" fill="#f0c419" stroke="#a88400" stroke-width="4"/>
+      <path d="M200 311l5 12 12 1-9 10 3 13-11-7-11 7 3-13-9-10 12-1Z" fill="#fff8d0"/>`;
+  }
+  return "";
+}
+
+/* ============================================================
+   状态与渲染
+   ============================================================ */
+const state = { filter:"all", query:"", shown:36, connected:false, addr:null };
+let APE_CONTRACT=null, DOG_CONTRACT=null, WJ_CONTRACT=null, SIGNER=null, PROVIDER=null;
+
+const TIERS = {
+  1:{name:"传说 T1", price:100, color:"var(--t1)", count:467,  quota:"前 5%"},
+  2:{name:"史诗 T2", price:50,  color:"var(--t2)", count:1402, quota:"5%–20%"},
+  3:{name:"稀有 T3", price:25,  color:"var(--t3)", count:2803, quota:"20%–50%"},
+  4:{name:"普通 T4", price:10,  color:"var(--t4)", count:4672, quota:"后 50%"}
+};
+
+/* ---------- 数据缓存 ---------- */
+const tierCache = new Map();      // id -> 0..4（0=未公示 → 锁定）
+const apeCache  = new Map();      // id -> bool（无聊猿是否已铸造）
+const dogCache  = new Map();      // id -> owner address（"" = 未铸造）
+
+/* 真实模式：一次性读公示名单 tiers.json（长度 10000 的数组，0=未公示） */
+async function loadTiers(){
+  if(DEMO || tierCache.size) return;
+  try{
+    const res = await fetch("./tiers.json");
+    const arr = await res.json();
+    arr.forEach((t,i)=>tierCache.set(i, +t));
+  }catch(e){
+    console.warn("tiers.json 读取失败：", e.message);
+  }
+}
+
+/* 真实模式：批量查 ownerOf / 猿是否存在 */
+async function hydrate(ids){
+  if(DEMO || !DOG_CONTRACT || !APE_CONTRACT) return;
+  const jobs = [];
+  ids.forEach(id=>{
+    if(!dogCache.has(id)) jobs.push(
+      DOG_CONTRACT.ownerOf(id)
+        .then(o=>dogCache.set(id, (o && o !== ethers.ZeroAddress) ? o : ""))
+        .catch(()=>dogCache.set(id, ""))
+    );
+    if(!apeCache.has(id)) jobs.push(
+      APE_CONTRACT.ownerOf(id).then(()=>apeCache.set(id, true))
+        .catch(()=>apeCache.set(id, false))
+    );
+  });
+  if(jobs.length) await Promise.all(jobs);
+}
+
+function tierOf(id){ return DEMO ? demoTier(id) : (tierCache.get(id) ?? 4); }
+/* 锁定 = 猿还没铸（读猿合约 ownerOf revert）；未公示（tier 0）另由 canMint 拦 */
+function isLocked(id){
+  if(DEMO) return demoLocked(id);
+  return apeCache.get(id) === false || tierCache.get(id) === 0;
+}
+function ownerOf(id){
+  if(DEMO) return demoMinted.get(id) || null;
+  return dogCache.get(id) || null;
+}
+
+function renderTiers(){
+  document.getElementById("tierCards").innerHTML = [1,2,3,4].map(k=>{
+    const t = TIERS[k];
+    return `<div class="tier">
+      <div class="tdot" style="background:${t.color}"></div>
+      <h3>${t.name}</h3>
+      <div class="p">${t.price} <small style="font-size:13px;color:var(--dim)">WJ</small></div>
+      <div class="q">${t.quota} · 约 ${t.count.toLocaleString()} 只</div>
+      <div class="q" style="margin-top:6px;opacity:.7">按该号无聊猿的稀缺排名切分</div>
+    </div>`;
+  }).join("");
+}
+
+function renderArt(){
+  const ids = [21, 1057, 4096];
+  document.getElementById("art").innerHTML = ids.map((id,i)=>{
+    const t = tierOf(id)||4;
+    return `<div class="gcard c${i+1}">${dogSVG(id)}<div class="cap"><span>#${id}</span><span>${TIERS[t].name}</span></div></div>`;
+  }).join("");
+}
+
+let listCache = null;
+function buildList(){
+  listCache = [];
+  for(let i=0;i<CFG.maxSupply;i++) listCache.push(i);
+}
+
+function filtered(){
+  if(!listCache) buildList();
+  let arr = listCache;
+  if(state.query !== ""){
+    const q = parseInt(state.query,10);
+    if(!isNaN(q)) arr = (q>=0 && q<CFG.maxSupply) ? [q] : [];
+  } else {
+    if(state.filter === "mine") arr = arr.filter(id => myDogs.has(id) || (state.addr && ownerOf(id)===state.addr));
+    else if(state.filter !== "all"){
+      const k = parseInt(state.filter[1],10);
+      arr = arr.filter(id => tierOf(id) === k);
+    }
+  }
+  return arr;
+}
+
+async function renderGrid(){
+  const arr = filtered();
+  const grid = document.getElementById("grid");
+  if(arr.length === 0){
+    grid.innerHTML = `<div class="empty">没有匹配的编号</div>`;
+    return;
+  }
+  const slice = arr.slice(0, state.shown);
+  await hydrate(slice);
+  grid.innerHTML = slice.map(id=>{
+    const locked = isLocked(id);
+    const t = tierOf(id) || 4;
+    const owner = ownerOf(id);
+    const mine = owner && state.addr && owner.toLowerCase() === state.addr.toLowerCase();
+    return `<div class="cell ${locked?"locked":""} ${mine?"mine":""}" data-id="${id}">
+      ${dogSVG(id, 300)}
+      <div class="meta"><span>#${id}</span><span class="badge b${t}">${t}</span></div>
+    </div>`;
+  }).join("");
+  document.getElementById("loadMore").style.display = arr.length > state.shown ? "" : "none";
+}
+
+function updateStats(){
+  document.getElementById("sMinted").textContent = DEMO ? demoMinted.size.toLocaleString() : "—";
+  document.getElementById("sMine").textContent = myDogs.size;
+  document.getElementById("modeTag").textContent = DEMO ? "演示数据" : "链上数据";
+}
+
+/* ---------- modal ---------- */
+let curId = null;
+function openModal(id){
+  curId = id;
+  const t = traitsOf(id);
+  const tier = tierOf(id) || 4;
+  const locked = isLocked(id);
+  const owner = ownerOf(id);
+  const isMine = owner && state.addr && owner.toLowerCase()===state.addr.toLowerCase();
+  document.getElementById("modalArt").innerHTML = dogSVG(id);
+  document.getElementById("modalTitle").textContent = `Joule Dog #${id}`;
+  document.getElementById("modalSub").textContent = locked ? "LOCKED · 猿未铸造" : (owner ? "已铸造" : "可铸造");
+  document.getElementById("modalPrice").innerHTML = `<span style="color:${TIERS[tier].color}">${TIERS[tier].price}</span> <small>WJ</small>`;
+  document.getElementById("modalAttrs").innerHTML = [
+    ["档位", TIERS[tier].name],
+    ["背景", t.bgName],
+    ["毛色", t.furName],
+    ["头饰", TRAIT_NAMES[t.hat] || t.hat],
+    ["眼睛", TRAIT_NAMES[t.eyes] || t.eyes],
+    ["嘴", TRAIT_NAMES[t.mouth] || t.mouth],
+    ["项圈", t.collar],
+    ["配件", TRAIT_NAMES[t.gear] || t.gear]
+  ].map(([k,v])=>`<div class="attr"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const btn = document.getElementById("modalMint");
+  const note = document.getElementById("modalNote");
+  if(locked){ btn.disabled = true; btn.textContent = "编号已锁定"; note.textContent = "该编号对应的无聊猿尚未铸造，宠物狗编号暂锁。等这只猿被铸造后自动解锁。"; }
+  else if(owner && !isMine){ btn.disabled = true; btn.textContent = "已被持有"; note.innerHTML = `持有者 <span style="font-family:var(--mono)">${owner.slice(0,6)}…${owner.slice(-4)}</span>。二级市场可自由交易。`; }
+  else if(owner && isMine){ btn.disabled = true; btn.textContent = "你已持有"; note.textContent = "这只狗在你名下，可以在合体页与同号无聊猿合成生化猿。"; }
+  else {
+    btn.disabled = !state.connected;
+    btn.textContent = state.connected ? `铸造 ${TIERS[tier].price} WJ` : "连接钱包后铸造";
+    note.textContent = DEMO ? "当前为演示模式：未接真实合约，点击只会模拟成功。" :
+      "铸造不可撤销。付款为 WJ（ERC-20），授权与转账分两笔。";
+  }
+  document.getElementById("mask").classList.add("on");
+}
+
+document.addEventListener("click", (e)=>{
+  const cell = e.target.closest(".cell");
+  if(cell && !cell.classList.contains("locked")){ openModal(parseInt(cell.dataset.id,10)); return; }
+  if(cell && cell.classList.contains("locked")){ openModal(parseInt(cell.dataset.id,10)); return; }
+});
+
+/* ---------- wallet ---------- */
+async function connect(){
+  if(DEMO || !window.ethereum){
+    // 演示模式：假装一个钱包地址
+    state.connected = true;
+    state.addr = "0x7a3C00000000000000000000000000000000dEaD";
+    document.getElementById("wdot").classList.remove("off");
+    document.getElementById("wlabel").textContent = "0x7a3C…dEaD";
+    document.getElementById("connectBtn").textContent = "已连接";
+    // 演示：预置几只已铸造的狗
+    if(DEMO && demoMinted.size === 0){
+      for(let i=0;i<10000;i++){
+        if(demoLocked(i)) continue;
+        if(hashOf(i,5) % 100 < 9) demoMinted.set(i, "0x"+(hashOf(i,9).toString(16).padStart(8,"0")).repeat(5).slice(0,40));
+      }
+      myDogs.add(101); myDogs.add(1024);
+      demoMinted.set(101, state.addr); demoMinted.set(1024, state.addr);
+    }
+    renderGrid(); updateStats(); setMintButton(); renderArt();
+    return;
+  }
+  try{
+    await window.ethereum.request({ method:"eth_requestAccounts" });
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const net = await provider.getNetwork();
+    if(Number(net.chainId) !== CFG.chainId){
+      try{
+        await window.ethereum.request({ method:"wallet_switchEthereumChain", params:[{chainId:"0x"+CFG.chainId.toString(16)}] });
+      }catch(e){
+        await window.ethereum.request({ method:"wallet_addEthereumChain", params:[{
+          chainId:"0x"+CFG.chainId.toString(16),
+          chainName:CFG.chainName,
+          nativeCurrency:{ name:CFG.symbol, symbol:CFG.symbol, decimals:18 },
+          rpcUrls:[CFG.rpc]
+        }]});
+      }
+    }
+    SIGNER = await provider.getSigner();
+    state.addr = await SIGNER.getAddress();
+    state.connected = true;
+    PROVIDER = provider;
+    document.getElementById("wdot").classList.remove("off");
+    document.getElementById("wlabel").textContent = state.addr.slice(0,6)+"…"+state.addr.slice(-4);
+    document.getElementById("connectBtn").textContent = "已连接";
+    APE_CONTRACT = new ethers.Contract(CFG.apeAddress, ["function ownerOf(uint256) view returns (address)"], provider);
+    if(CFG.dogAddress) DOG_CONTRACT = new ethers.Contract(CFG.dogAddress, DOG_ABI, SIGNER);
+    WJ_CONTRACT = new ethers.Contract(CFG.wjAddress, WJ_ABI, SIGNER);
+    await loadTiers();
+    await refreshMine();
+  }catch(err){
+    alert("连接失败：" + (err.shortMessage || err.message));
+  }
+}
+
+async function refreshMine(){
+  if(DEMO) return;
+  myDogs.clear();
+  try{
+    // 用 Transfer 事件找自己持有的狗，避免遍历 10000 次 ownerOf
+    const logs = await PROVIDER.getLogs({
+      address: CFG.dogAddress,
+      fromBlock: 0,
+      toBlock: "latest",
+      topics: [ethers.id("Transfer(address,address,uint256)"), ethers.zeroPadValue(state.addr, 32)]
+    });
+    const mine = new Set();
+    logs.forEach(l=>{
+      const id = Number(BigInt(l.topics[3]));
+      mine.add(id);
+      dogCache.set(id, state.addr);
+    });
+    // 处理转出：逐只核对当前 owner
+    for(const id of mine){
+      const o = await DOG_CONTRACT.ownerOf(id).catch(()=>null);
+      if(o && o.toLowerCase() === state.addr.toLowerCase()) myDogs.add(id);
+      else dogCache.set(id, o || "");
+    }
+  }catch(e){
+    console.warn("refreshMine failed:", e.message);
+  }
+  renderGrid(); updateStats();
+}
+
+async function doMint(id){
+  if(DEMO){
+    await new Promise(r=>setTimeout(r,700));
+    demoMinted.set(id, state.addr);
+    myDogs.add(id);
+    document.getElementById("mask").classList.remove("on");
+    renderGrid(); updateStats();
+    return;
+  }
+  const btn = document.getElementById("modalMint");
+  btn.disabled = true; btn.textContent = "检查中…";
+  try{
+    const [ok, reason] = await DOG_CONTRACT.canMint(id);
+    if(!ok) throw new Error(reason);
+    const price = await DOG_CONTRACT.priceOf(id);
+    let allowance = await WJ_CONTRACT.allowance(state.addr, CFG.dogAddress);
+    if(allowance < price){
+      btn.textContent = "授权 WJ…";
+      const txa = await WJ_CONTRACT.approve(CFG.dogAddress, price);
+      await txa.wait();
+    }
+    btn.textContent = "铸造中…";
+    const tx = await DOG_CONTRACT.mint(id);
+    await tx.wait();
+    btn.textContent = "铸造成功 ✓";
+    dogCache.set(id, state.addr);
+    await refreshMine();
+  }catch(err){
+    btn.disabled = false;
+    btn.textContent = "重试";
+    alert("铸造失败：" + (err.shortMessage || err.message || err));
+  }
+}
+
+function setMintButton(){
+  document.getElementById("connectBtn").textContent = state.connected ? "已连接" : "连接钱包";
+}
+
+/* ---------- events ---------- */
+document.getElementById("connectBtn").onclick = connect;
+document.getElementById("modalClose").onclick = ()=>document.getElementById("mask").classList.remove("on");
+document.getElementById("mask").addEventListener("click",(e)=>{ if(e.target.id==="mask") e.currentTarget.classList.remove("on"); });
+document.getElementById("heroMint").onclick = ()=>document.getElementById("mint").scrollIntoView({behavior:"smooth"});
+document.getElementById("heroMe").onclick = ()=>{
+  if(!state.connected){ connect().then(()=>{ state.filter="mine"; state.query=""; state.shown=36; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.f==="mine")); renderGrid(); }); }
+  document.getElementById("mint").scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("filters").addEventListener("click",(e)=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  b.classList.add("on");
+  state.filter = b.dataset.f; state.query=""; document.getElementById("searchInput").value=""; state.shown=36;
+  renderGrid();
+});
+document.getElementById("searchInput").addEventListener("input",(e)=>{
+  state.query = e.target.value.replace(/\D/g,"");
+  e.target.value = state.query;
+  state.shown = 36;
+  renderGrid();
+});
+document.getElementById("loadMore").onclick = ()=>{ state.shown += 48; renderGrid(); };
+document.getElementById("modalMint").onclick = ()=>{ if(curId!==null) doMint(curId); };
+
+/* ---------- init ---------- */
+renderTiers();
+renderArt();
+renderGrid();
+updateStats();
+demoMinted.size; // 演示模式等连接后再铺数据
+document.getElementById("chainInfo").textContent = "chainId "+CFG.chainId+" · "+(CFG.dogAddress || "合约未部署");
+if(DEMO){
+  // 演示模式直接铺一批"已铸造"数据，便于看效果
+  for(let i=0;i<10000;i++){
+    if(demoLocked(i)) continue;
+    if(hashOf(i,5) % 100 < 9) demoMinted.set(i, "0x"+(hashOf(i,9).toString(16).padStart(8,"0")).repeat(5).slice(0,40));
+  }
+  renderGrid(); updateStats();
+}
+</script>
+</body>
+</html>
