@@ -231,7 +231,7 @@
     <div>
       <div class="kicker">BoredApe Derivation · Phase 02</div>
       <h1>GET YOUR<br><em>Ape</em> <span class="thin">a&nbsp;Dog.</span></h1>
-      <p class="lede">一万只宠物狗，与无聊猿同号 0–9999。自己挑编号，按那只猿的稀缺度定价——越稀有越贵。铸造即上链，648 个未铸猿的编号暂锁。</p>
+      <p class="lede">一万只宠物狗，与无聊猿同号 0–9999。自己挑编号，按那只猿的稀缺度定价——越稀有越贵。铸造即上链，<span id="ledeLocked">648</span> 个未铸猿的编号暂锁。</p>
       <div class="cta">
         <button class="btn rose big" id="heroMint">开始铸造 →</button>
         <button class="btn ghost" id="heroMe">查我的猿</button>
@@ -395,7 +395,7 @@ const WJ_ABI = [
    ============================================================ */
 let TIER_ARR = null;   // 10000 长度：0 未公示 / 1..4
 let RANK_ARR = null;   // 10000 长度：1 = 最稀有
-let LOCKED_SET = null; // 648 个未铸猿编号
+let LOCKED_SET = null; // 未铸猿编号（随猿补铸递减）
 let TRAITS = { bakc:null, mayc:null, bayc:null };
 
 async function loadData(){
@@ -579,7 +579,11 @@ function updateStats(){
   document.getElementById("sMinted").textContent = DEMO ? demoMinted.size.toLocaleString() : "—";
   document.getElementById("sMine").textContent = myDogs.size;
   document.getElementById("modeTag").textContent = DEMO ? "演示数据" : "链上数据";
-  if(LOCKED_SET) document.getElementById("sLocked").textContent = LOCKED_SET.size.toLocaleString();
+  if(LOCKED_SET){
+    document.getElementById("sLocked").textContent = LOCKED_SET.size.toLocaleString();
+    const ll = document.getElementById("ledeLocked");
+    if(ll) ll.textContent = LOCKED_SET.size.toLocaleString();
+  }
 }
 
 /* ---------- modal ---------- */
